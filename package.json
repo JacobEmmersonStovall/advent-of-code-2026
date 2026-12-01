@@ -1,0 +1,19 @@
+{
+  "name": "advent-of-code-2026",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "@effect/platform-bun": "^4.1.7",
+    "effect": "^4.1.7"
+  }
+}
