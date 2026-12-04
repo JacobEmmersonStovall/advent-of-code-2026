@@ -1,5 +1,5 @@
 import { BunRuntime, BunServices } from "@effect/platform-bun";
-import { Effect, FileSystem, Option } from "effect";
+import { Effect, FileSystem } from "effect";
 import { Argument, Command } from "effect/cli";
 
 const splitIntoLines = (content: string) => content.split("\n").filter(ele => ele);
