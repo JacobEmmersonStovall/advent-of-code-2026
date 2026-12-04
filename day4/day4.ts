@@ -6,42 +6,35 @@ const POSSIBLE_CHARS = ["r", "o", "y", "g", "b", "v"];
 const WILDCARD = "?";
 
 const splitIntoLines = (content: string) => content.split("\n").filter(ele => ele);
-const areStringsEqual = (a: string, b: string) => {
-  if (a.length != b.length) { return false; }
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i] && a[i] !== WILDCARD && b[i] !== WILDCARD) {
+
+const checkModuloValsMatch = (subsequenceLength: number, idx: number, barcode: string) => {
+  let maxOneSet = new Set<string>([]);
+  for (let i = idx; i < barcode.length; i += subsequenceLength) {
+    if (maxOneSet.size > 1) {
+      return false;
+    }
+    if (barcode[i] === WILDCARD) {
+      continue;
+    }
+    maxOneSet.add(barcode[i]!);
+  }
+  return maxOneSet.size < 2;
+}
+const checkAllModuloValuesMatch = (subsequenceLength: number, barcode: string) => {
+  for (let i = 0; i < subsequenceLength; i++) {
+    if (!checkModuloValsMatch(subsequenceLength, i, barcode)) {
       return false;
     }
   }
   return true;
 }
-const testIfCanPrint = (barcode: string, subsequence: string) => {
-  const repeatedSubSequence = subsequence.repeat(Math.ceil(barcode.length / subsequence.length));
-  return areStringsEqual(barcode, repeatedSubSequence.substring(0, barcode.length));
-}
-const generateAllSubStringsOfLength = (allowedChars: string[], barcode: string, length: number) => {
-  let generatedStrings: string[] = [""];
-  for (let i = 0; i < length; i++) {
-    if (barcode[i] === WILDCARD) {
-      generatedStrings = generatedStrings.map(ele => allowedChars.map(ch => ele + ch)).flat();
-    }
-    else {
-      generatedStrings = generatedStrings.map(ele => ele + barcode[i]);
-    }
-  }
-  return generatedStrings;
-}
-const createAllowedCharsArray = (barcode: string) => POSSIBLE_CHARS.filter(ele => barcode.indexOf(ele) >= 0);
-const getMinSequenceLength = (barcode: string, allowedChars: string[]) => {
+const getMinSequenceLength = (barcode: string) => {
   for (let len = 2; len <= barcode.length; len++) {
-    const subsequences = generateAllSubStringsOfLength(allowedChars, barcode, len);
-    for (let i = 0; i < subsequences.length; i++){
-      if (testIfCanPrint(barcode, subsequences[i]!)) {
-        return len;
-      }
+    if (checkAllModuloValuesMatch(len, barcode)) {
+      return len;
     }
   }
-  throw new Error(`No Sequence found ${barcode} ${allowedChars}`);
+  throw new Error(`No Sequence found ${barcode}`);
 }
 
 const program = ({ filename, isOneBarcode }: { filename: string, isOneBarcode: "yes" | "no" }) => Effect.gen(function* () {
@@ -57,12 +50,11 @@ const program = ({ filename, isOneBarcode }: { filename: string, isOneBarcode: "
   let total = 0;
   for (let i = 0; i < barcodes.length; i++) {
     let currentBarcode = barcodes[i] || "";
-    let allowedChars = createAllowedCharsArray(currentBarcode);
-    if (allowedChars.length < 2) {
+    if (POSSIBLE_CHARS.filter(ele => currentBarcode.indexOf(ele) >= 0).length < 2) {
       total += 1;
       continue;
     }
-    total += getMinSequenceLength(currentBarcode, allowedChars);
+    total += getMinSequenceLength(currentBarcode);
   }
 
   console.log(total);
